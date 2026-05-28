@@ -1,0 +1,19 @@
+# Output results
+results/
+
+# Documentation (keep README)
+Robust Capon Beamforming.md
+Todo.md
+
+# Third-party solvers
+third_party/sedumi/
+
+# MATLAB
+*.asv
+*.swp
+*.log
+
+# Test files
+test_k8.m
+test_run_k8.m
+test_verify.m
