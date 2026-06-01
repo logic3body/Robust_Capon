@@ -1,93 +1,117 @@
-# Robust Capon Beamformer (MATLAB)
+# 鲁棒 Capon 波束形成器 (MATLAB)
 
-A MATLAB implementation of the Robust Capon Beamformer (RCB) algorithm, reproducing numerical examples from the seminal paper on robust adaptive beamforming.
+复现 Stoica, Wang & Li (2003) 的鲁棒 Capon 波束形成器（RCB）算法，包含论文全部数值算例。
 
-## Overview
+## 概述
 
-Standard Capon Beamformer (SCB) achieves high resolution and excellent interference suppression, but its performance degrades severely under steering vector mismatch. This project implements the **Robust Capon Beamformer (RCB)** that constrains the true steering vector within an ellipsoidal uncertainty set, providing robust power estimation across a wide range of mismatch conditions.
+标准 Capon 波束形成器（SCB）在导向矢量精确已知时具有高分辨率和优良的干扰抑制能力，但当存在失配时性能急剧下降。RCB 将真实导向矢量约束在一个不确定集（球/椭球）内，通过协方差拟合直接估计信号功率，在较宽的参数范围内都能给出准确的估计。
 
-## Features
+## 功能
 
-- **SCB** — Standard Capon Beamformer baseline
-- **RCB (Lagrange multiplier method)** — O(M³) efficient solution via eigendecomposition and bisection
-- **RCB (SDP)** — O(M⁶) semidefinite programming formulation using SeDuMi
-- **Scaling ambiguity correction** — Normalizes estimated steering vector to ‖a‖² = M, eliminating power overestimation
-- **Simulation scenarios** — Reproduces paper examples:
-  - Power vs ε sweep for K = 1–8 interferers
-  - Mismatch (Δ = 0°) and no-mismatch (Δ = 0.2°) cases
-  - Beam pattern comparison (SCB vs RCB)
+- **SCB** — 标准 Capon 波束形成器基线
+- **RCB（拉格朗日乘子法）** — O(M³)，特征分解 + 一维二分法
+- **RCB（SDP）** — O(M⁶)，SeDuMi 半定规划求解（用于验证）
+- **缩放模糊校正** — 归一化导向矢量至 ‖a‖² = M，消除功率高估
+- **仿真场景** — 复现论文全部数值算例：
+  - 功率 vs ε 扫描（K = 1~8 个干扰源）
+  - 无失配（Δ = 0°）和有失配（Δ = 0.2°）
+  - 波束方向图对比（SCB vs RCB）
 
-## Project Structure
+## 项目结构
 
 ```
-├── main_simulation.m        # Top-level script, runs all scenarios
-├── config.m                 # Centralized parameter configuration
+├── main_simulation.m           # 主脚本，运行全部场景
+├── config.m                    # 参数配置
 ├── core/
-│   ├── steering_vector.m    # ULA steering vector generation
-│   ├── generate_covariance.m# Theoretical covariance matrix
-│   ├── scb_power.m          # Standard Capon Beamformer
-│   ├── rcb_lagrange.m       # RCB via Lagrange multiplier (O(M³))
-│   ├── rcb_sdp.m            # RCB via SDP / SeDuMi (O(M⁶))
-│   └── scaling_correction.m # Steering vector normalization
+│   ├── steering_vector.m       # 均匀线阵导向矢量
+│   ├── generate_covariance.m   # 理论协方差矩阵
+│   ├── scb_power.m             # 标准 Capon 波束形成器
+│   ├── rcb_lagrange.m          # RCB 拉格朗日法 (O(M³))
+│   ├── rcb_sdp.m               # RCB 半定规划法 (O(M⁶))
+│   └── scaling_correction.m    # 导向矢量归一化
 ├── sim/
-│   ├── run_power_vs_epsilon.m  # Epsilon sweep simulation
-│   └── run_beam_pattern.m      # Beam pattern simulation
+│   ├── run_power_vs_epsilon.m  # ε 扫描仿真
+│   └── run_beam_pattern.m      # 波束方向图仿真
 ├── plot/
-│   ├── plot_power_vs_epsilon.m # Power vs epsilon figures
-│   └── plot_beam_pattern.m     # Beam pattern figures
+│   ├── plot_power_vs_epsilon.m # 功率 vs ε 图
+│   └── plot_beam_pattern.m     # 波束方向图
 └── utils/
-    ├── db2pow.m, pow2db.m      # Unit conversion
-    └── compute_epsilon0.m      # Minimum uncertainty radius
+    ├── db2pow.m, pow2db.m      # 单位转换
+    └── compute_epsilon0.m      # 最小不确定半径
 ```
 
-## Requirements
+## 依赖
 
-- MATLAB R2020b or later
-- SeDuMi (optional, for SDP solver) — `git clone https://github.com/SQLP/SeDuMi.git third_party/sedumi`
+- MATLAB R2020b 或更高版本
+- SeDuMi（可选，用于 SDP 求解）— `git clone https://github.com/SQLP/SeDuMi.git third_party/sedumi`
 
-## Usage
+## 使用方法
 
 ```matlab
 >> main_simulation
 ```
 
-Output figures are saved to `results/` as PNG files.
+输出图片保存至 `results/` 目录。
 
-## Algorithm
+## 算法
 
-The RCB solves:
+RCB 求解以下优化问题：
 
 ```
-min_a  a'·R⁻¹·a    subject to    ‖a − ā‖² = ε
+min_a  a'·R⁻¹·a    s.t.    ‖a − ā‖² = ε
 ```
 
-Using eigendecomposition `R = V·D·V'` and transformation to eigenspace, the solution reduces to a one-dimensional bisection on the Lagrange multiplier μ:
+对 R 进行特征分解 R = V·D·V' 并变换到特征空间后，问题化为一维二分法：
 
 ```
 g(μ) = Σ |z_i|² · (μ / (d_i + μ))² = ε
 ```
 
-The estimated steering vector is then recovered and normalized to ‖a‖² = M to eliminate scaling ambiguity.
+求得导向矢量后，归一化至 ‖a‖² = M 以消除缩放模糊。
 
-## Simulation Parameters
+## 仿真参数
 
-| Parameter | Value |
-|-----------|-------|
-| Array elements (M) | 10 |
-| Element spacing | λ/2 |
-| SOI direction | 10° |
-| SOI power | 20 dB |
-| Interference power | 40 dB |
-| Noise | Q = I |
-| Interferer DOAs | −75°, −60°, −45°, −30°, −10°, 25°, 35°, 50° |
-| Mismatch angles | 0°, 0.2° |
+| 参数 | 值 |
+|------|-----|
+| 阵元数 M | 10 |
+| 阵元间距 | λ/2 |
+| SOI 方向 | 10° |
+| SOI 功率 | 20 dB |
+| 干扰功率 | 40 dB |
+| 噪声 | Q = I |
+| 干扰方向 | −75°, −60°, −45°, −30°, −10°, 25°, 35°, 50° |
+| 失配角度 | 0°, 0.2° |
 
-## Results
+## 仿真结果
 
-- **No mismatch (Δ = 0°):** SCB and RCB both perform well; RCB (uncorrected) overestimates power
-- **With mismatch (Δ = 0.2°):** SCB severely underestimates SOI power; RCB produces accurate estimates over a wide ε range
-- **Scaling correction:** Essential for removing the σ²–a ambiguity, reducing power overestimation from >30 dB to <0.1 dB
+### 场景 A：无失配（Δ = 0°）
 
-## References
+SCB 本身已准确（20.00 dB = 真实值）。RCB 在 ε 增大时轻微高估（ε = 0.5 时约 22 dB），这是换取鲁棒性的代价。
+
+### 场景 B：有失配（Δ = 0.2°）
+
+| K（干扰数） | SCB（失配） | RCB（ε = 0.1ε₀） | RCB（ε = 1.5ε₀） | 真实值 |
+|-------------|-----------|------------------|------------------|-------|
+| 1 | 17.10 dB | 19.37 dB | 20.58 dB | 20 dB |
+| 3 | 17.38 dB | 19.56 dB | 20.60 dB | 20 dB |
+| 8 | 18.81 dB | 20.07 dB | 20.65 dB | 20 dB |
+
+SCB 低估 SOI 功率 1~3 dB，且失配越小退化越严重。RCB 在 ε/ε₀ ≈ 0.5~3.0 的宽范围内都能恢复接近真实的功率估计。
+
+### 波束方向图（K = 3, Δ = 0.2°, ε = 2ε₀）
+
+| 指标 | SCB | RCB |
+|------|-----|-----|
+| SOI 方向 (10°) 增益 | −27.02 dB | −21.76 dB |
+| 最近干扰 (−10°) 增益 | −12.19 dB | −42.36 dB |
+| 旁瓣区域平均 | −27.70 dB | −54.31 dB |
+
+RCB 在保持 SOI 增益的同时，干扰抑制和旁瓣抑制均远优于 SCB。
+
+### SDP vs Lagrange
+
+两者差异仅 1.4×10⁻⁴ dB，验证了 SDP 公式化的正确性。Lagrange 法快约 600 倍（0.001s vs 0.57s），实际应用应选 Lagrange 法。
+
+## 参考文献
 
 Stoica, P., Wang, Z., & Li, J. (2003). Robust Capon beamforming. *IEEE Signal Processing Letters*, 10(6), 172–175.
