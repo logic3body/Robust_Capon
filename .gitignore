@@ -16,3 +16,24 @@ third_party/sedumi/
 test_k8.m
 test_run_k8.m
 test_verify.m
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Ad-hoc working scripts (not part of the core project)
+debug_type.py
+extract_tables.py
+plot_paper_figures.py
+plot_paper_figures.m
+
+# Working projects directory
+projects/
+
+# Report drafts (final versions live in presentation/reports/)
+figure_captions.md
+report_tables.md
+report_tables.xlsx
+总结报告.md
+专业文献阅读报告.md
