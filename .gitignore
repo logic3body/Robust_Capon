@@ -23,10 +23,7 @@ __pycache__/
 *.pyo
 
 # Ad-hoc working scripts (not part of the core project)
-debug_type.py
-extract_tables.py
-plot_paper_figures.py
-plot_paper_figures.m
+scripts/
 
 # Working projects directory
 projects/

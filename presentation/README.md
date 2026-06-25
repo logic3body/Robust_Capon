@@ -56,7 +56,7 @@ presentation/
 
 ```bash
 # 论文风格 5 张
-.venv/bin/python plot_paper_figures.py
+.venv/bin/python scripts/plot_paper_figures.py
 
 # 新增 5 张
 .venv/bin/python plot_extra_figures.py
