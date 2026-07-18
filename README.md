@@ -12,6 +12,7 @@
 - **RCB（拉格朗日乘子法）** — O(M³)，特征分解 + 一维二分法
 - **RCB（SDP）** — O(M⁶)，SeDuMi 半定规划求解（用于验证）
 - **缩放模糊校正** — 归一化导向矢量至 ‖a‖² = M，消除功率高估
+- **算法横向对比** — Python 实现 DAS、SCB、LSMI、ESB 和 RCB 对比
 - **仿真场景** — 复现论文全部数值算例：
   - 功率 vs ε 扫描（K = 1~8 个干扰源）
   - 无失配（Δ = 0°）和有失配（Δ = 0.2°）
@@ -44,6 +45,7 @@
 
 - MATLAB R2020b 或更高版本
 - SeDuMi（可选，用于 SDP 求解）— `git clone https://github.com/SQLP/SeDuMi.git third_party/sedumi`
+- Python 3.9 或更高版本（可选，用于扩展绘图与算法对比）
 
 ## 使用方法
 
@@ -52,6 +54,22 @@
 ```
 
 输出图片保存至 `results/` 目录。
+
+运行基础验证：
+
+```bash
+matlab -batch "test_verify"
+```
+
+运行 Python 扩展实验：
+
+```bash
+python -m pip install -r requirements.txt
+python plot_extra_figures.py
+python sim/compare_algorithms.py
+```
+
+Python 生成的图片保存在 `results/extra_figures/` 和 `results/comparison/`。
 
 ## 算法
 
@@ -92,11 +110,13 @@ SCB 本身已准确（20.00 dB = 真实值）。RCB 在 ε 增大时轻微高估
 
 | K（干扰数） | SCB（失配） | RCB（ε = 0.1ε₀） | RCB（ε = 1.5ε₀） | 真实值 |
 |-------------|-----------|------------------|------------------|-------|
-| 1 | 17.10 dB | 19.37 dB | 20.58 dB | 20 dB |
-| 3 | 17.38 dB | 19.56 dB | 20.60 dB | 20 dB |
-| 8 | 18.81 dB | 20.07 dB | 20.65 dB | 20 dB |
+| 1 | 17.10 dB | 19.35 dB | 20.01 dB | 20 dB |
+| 3 | 17.38 dB | 19.54 dB | 20.02 dB | 20 dB |
+| 8 | 18.81 dB | 19.99 dB | 20.06 dB | 20 dB |
 
-SCB 低估 SOI 功率 1~3 dB，且失配越小退化越严重。RCB 在 ε/ε₀ ≈ 0.5~3.0 的宽范围内都能恢复接近真实的功率估计。
+SCB 低估 SOI 功率 1~3 dB，且干扰数越少（$K$ 越小）退化越严重。RCB 在 ε/ε₀ ≈ 0.5~3.0 的宽范围内都能恢复接近真实的功率估计。
+
+当前仿真使用理论协方差矩阵，主要验证算法公式与论文数值趋势；尚未引入有限快拍采样和蒙特卡洛统计。
 
 ### 波束方向图（K = 3, Δ = 0.2°, ε = 2ε₀）
 

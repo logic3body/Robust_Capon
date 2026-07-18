@@ -119,16 +119,18 @@ if exist('sedumi', 'file') == 2
     a_bar = steering_vector(params.theta_soi + delta, params.M, params.d_over_lambda);
 
     tic;
-    [a_hat_lag, sigma2_lag, ~, info_lag] = rcb_lagrange(R, a_bar, eps_test, params.M);
+    [~, ~, ~, info_lag] = rcb_lagrange(R, a_bar, eps_test, params.M);
     t_lag = toc;
 
     tic;
-    [a_hat_sdp, sigma2_sdp, info_sdp] = rcb_sdp(R, a_bar, eps_test, params.M);
+    [~, ~, info_sdp] = rcb_sdp(R, a_bar, eps_test, params.M);
     t_sdp = toc;
 
-    fprintf('  Lagrange: sigma2=%.6f dB, time=%.4f s\n', pow2db(real(sigma2_lag)), t_lag);
-    fprintf('  SDP:      sigma2=%.6f dB, time=%.4f s\n', pow2db(real(sigma2_sdp)), t_sdp);
-    fprintf('  Difference: %.2e dB\n', abs(pow2db(real(sigma2_lag)) - pow2db(real(sigma2_sdp))));
+    power_lag_dB = pow2db(real(info_lag.sigma2_hat));
+    power_sdp_dB = pow2db(real(info_sdp.sigma2_hat));
+    fprintf('  Lagrange: sigma2=%.6f dB, time=%.4f s\n', power_lag_dB, t_lag);
+    fprintf('  SDP:      sigma2=%.6f dB, time=%.4f s\n', power_sdp_dB, t_sdp);
+    fprintf('  Difference: %.2e dB\n', abs(power_lag_dB - power_sdp_dB));
 else
     fprintf('  SeDuMi not found. Skipping SDP comparison.\n');
     fprintf('  To install: git clone https://github.com/SQLP/SeDuMi.git third_party/sedumi\n');

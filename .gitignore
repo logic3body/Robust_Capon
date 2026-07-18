@@ -12,10 +12,9 @@ third_party/sedumi/
 *.swp
 *.log
 
-# Test files
+# Ad-hoc test files
 test_k8.m
 test_run_k8.m
-test_verify.m
 
 # Python cache
 __pycache__/

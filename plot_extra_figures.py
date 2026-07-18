@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 plot_extra_figures.py
-Generate 5 additional figures for the Robust Capon Beamforming presentation.
+Generate 5 additional figures for the Robust Capon Beamforming analysis.
 
 Figures:
   new_fig1:  g(μ) curve + solution (algorithm core, monotonicity)
@@ -106,7 +106,7 @@ intf_power_dB = 40
 noise_power_dB = 0
 all_intf_DOAs = np.array([-75, -60, -45, -30, -10, 25, 35, 50])
 
-OUT_DIR = 'presentation/figures'
+OUT_DIR = 'results/extra_figures'
 
 
 # =============================================================================
@@ -294,8 +294,9 @@ def plot_scb_degradation_vs_delta():
             scb_curve.append(pow2db(np.real(scb_power(R, a_bar))))
             # RCB at ε = 1.5 ε₀ (recommended regime)
             eps_use = 1.5 * max(epsilon0, 1e-4)
-            a_hat, sigma2_tilde, _, _ = rcb_lagrange(R, a_bar, eps_use, M)
-            rcb_curve.append(pow2db(np.real(sigma2_tilde * np.linalg.norm(a_hat)**2 / M)))
+            _, sigma2_tilde, _, a_raw = rcb_lagrange(R, a_bar, eps_use, M)
+            sigma2_hat = sigma2_tilde * np.linalg.norm(a_raw)**2 / M
+            rcb_curve.append(pow2db(np.real(sigma2_hat)))
 
         color = colors_K[K]
         ax.plot(deltas, scb_curve, '--', color=color, linewidth=1.6,
@@ -308,19 +309,22 @@ def plot_scb_degradation_vs_delta():
     ax.set_ylabel('Estimated SOI Power (dB)', fontsize=12)
     ax.set_title(r'SCB vs RCB across mismatch angles $\Delta$', fontsize=13)
     ax.set_xlim([0, 1.5])
-    ax.set_ylim([15, 22])
+    ax.set_ylim([11, 22])
     ax.grid(True, alpha=0.3)
     ax.legend(loc='lower right', fontsize=8, ncol=2)
 
-    # Annotate the counter-intuitive K-dependence
-    ax.annotate('Counter-intuitive:\nfewer interferers →\nlarger SCB error',
-                xy=(0.2, 16.0), xytext=(0.5, 15.5),
+    # Vertical guide at Δ=0.2° to show K-dependent divergence
+    ax.axvline(0.2, color='gray', linestyle=':', linewidth=1.0, alpha=0.5)
+
+    # Annotate the counter-intuitive K-dependence at Δ=0.2°
+    ax.annotate('Same Δ=0.2°:\n  K=1 → 17.1 dB\n  K=8 → 18.8 dB\n↓ more interferers → less degradation',
+                xy=(0.2, 17.1), xytext=(0.55, 15.5),
                 fontsize=9, color='red', ha='left',
-                arrowprops=dict(arrowstyle='->', color='red', alpha=0.6))
+                arrowprops=dict(arrowstyle='->', color='red', alpha=0.7))
     ax.annotate('RCB stable\nacross all Δ and K',
-                xy=(1.0, 20.7), xytext=(0.6, 21.5),
+                xy=(1.0, 20.7), xytext=(0.55, 21.5),
                 fontsize=9, color='green', ha='left',
-                arrowprops=dict(arrowstyle='->', color='green', alpha=0.6))
+                arrowprops=dict(arrowstyle='->', color='green', alpha=0.7))
 
     plt.tight_layout()
     plt.savefig(f'{OUT_DIR}/new_fig3_scb_degradation.png', dpi=200, bbox_inches='tight')
@@ -424,8 +428,8 @@ def plot_rcb_heatmap():
 
         for j, factor in enumerate(eps_factors):
             eps = factor * epsilon0
-            a_hat, sigma2_tilde, _, _ = rcb_lagrange(R, a_bar, eps, M)
-            sigma2_hat = sigma2_tilde * np.linalg.norm(a_hat)**2 / M
+            _, sigma2_tilde, _, a_raw = rcb_lagrange(R, a_bar, eps, M)
+            sigma2_hat = sigma2_tilde * np.linalg.norm(a_raw)**2 / M
             err_map_dB[i, j] = pow2db(np.real(sigma2_hat))  # convert to dB
 
     fig, axes = plt.subplots(1, 2, figsize=(13, 5))

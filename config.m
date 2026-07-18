@@ -23,9 +23,6 @@ params.epsilon_factors = 0.1:0.1:3.0;  % Multipliers of epsilon0
 params.epsilon_abs_range = [0, 0.5];   % Absolute range for delta=0 case
 params.epsilon_abs_npts = 50;          % Number of points for delta=0 sweep
 
-% Monte Carlo
-params.n_monte_carlo = 100;
-
 % Beam pattern
 params.theta_scan = linspace(-90, 90, 361);
 

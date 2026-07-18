@@ -58,8 +58,8 @@ sigma2_rcb_raw = zeros(1, n_eps);
 % RCB via Lagrange multiplier method
 for i = 1:n_eps
     eps_i = epsilon_vec(i);
-    [a_hat, sigma2_tilde, ~, ~] = rcb_lagrange(R, a_bar, eps_i, M);
-    sigma2_rcb(i) = pow2db(real(sigma2_tilde * norm(a_hat)^2 / M));
+    [~, sigma2_tilde, ~, info] = rcb_lagrange(R, a_bar, eps_i, M);
+    sigma2_rcb(i) = pow2db(real(info.sigma2_hat));
     sigma2_rcb_raw(i) = pow2db(real(sigma2_tilde));
 end
 
@@ -69,8 +69,8 @@ if strcmp(params.solver, 'both')
     sigma2_rcb_sdp = zeros(1, n_eps);
     for i = 1:n_eps
         eps_i = epsilon_vec(i);
-        [~, sigma2_tilde_sdp, ~] = rcb_sdp(R, a_bar, eps_i, M);
-        sigma2_rcb_sdp(i) = pow2db(real(sigma2_tilde_sdp));
+        [~, ~, info_sdp] = rcb_sdp(R, a_bar, eps_i, M);
+        sigma2_rcb_sdp(i) = pow2db(real(info_sdp.sigma2_hat));
     end
 end
 
